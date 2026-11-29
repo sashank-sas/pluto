@@ -1,0 +1,15 @@
+# secrets
+.env
+.streamlit/secrets.toml
+
+# python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# user data
+pluto-journey*.json
+
+# local accounts database
+data/

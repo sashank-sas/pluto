@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:transparent;font-family:Inter,system-ui,sans-serif;overflow:hidden}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 14px;border-radius:18px;
+    background:linear-gradient(180deg,rgba(20,27,62,.92),rgba(12,17,42,.92));border:1px solid rgba(160,180,255,.14);
+    box-shadow:0 12px 40px rgba(0,0,0,.35)}
+  .logo{display:flex;align-items:center;gap:10px;cursor:pointer;border:0;background:none;padding:2px 6px;border-radius:12px}
+  .logo img{height:50px;width:auto;display:block;transition:transform .2s}
+  .logo:hover img{transform:scale(1.05) rotate(-2deg)}
+  .logo:focus-visible,.link:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+  .links{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+  .link{font:600 14px Inter,sans-serif;color:#aab4dc;background:none;border:0;padding:9px 13px;border-radius:11px;cursor:pointer;white-space:nowrap;transition:all .15s}
+  .link:hover{color:#fff;background:rgba(255,255,255,.06)}
+  .link.on{color:#0a0f2a;background:linear-gradient(135deg,#7dd3fc,#b9a7ff)}
+  .link:disabled{opacity:.35;cursor:not-allowed;background:none;color:#aab4dc}
+  .pill{font:600 12px Inter,sans-serif;padding:7px 11px;border-radius:999px;white-space:nowrap}
+  .pill.ok{color:#bff5df;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4)}
+  .pill.no{color:#ffd5dc;background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.35)}
+  .acct{border:1px solid rgba(125,211,252,.35)}
+  .stripe{height:3px;border-radius:3px;margin:8px 18px 0;background:linear-gradient(90deg,#1f6fe5,#8a8f99,#e0002a,#22d35b,#c9a300,#9b0057);opacity:.85}
+  @media (max-width:640px){.pill{display:none}.link{padding:8px 9px;font-size:13px}.logo img{height:34px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <button class="logo" id="home" title="Go to home" aria-label="Pluto home"><img src="logo.png" alt="Pluto"></button>
+  <div class="links">
+    <button class="link" data-nav="home">Home</button>
+    <button class="link" data-nav="talk">🎙️ Talk to Pluto</button>
+    <button class="link" data-nav="plan" id="planBtn">🗺️ My plan</button>
+    <button class="link" data-nav="demo">👀 Demo</button>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <span class="pill no" id="status">● AI not connected</span>
+    <button class="link acct" data-nav="account" id="acct">👤 Log in</button>
+  </div>
+</div>
+<div class="stripe"></div>
+<script>
+  function post(type, data){ window.parent.postMessage(Object.assign({isStreamlitMessage:true, type:type}, data||{}), "*"); }
+  function height(){ post("streamlit:setFrameHeight", {height: document.body.scrollHeight + 4}); }
+  function go(nav){ post("streamlit:setComponentValue", {value:{nav:nav, id:Date.now()}, dataType:"json"}); }
+  document.getElementById("home").onclick = function(){ go("home"); };
+  document.querySelectorAll(".link").forEach(function(b){ b.onclick = function(){ go(b.dataset.nav); }; });
+  window.addEventListener("message", function(e){
+    if(!e.data || e.data.type !== "streamlit:render") return;
+    var a = e.data.args || {};
+    document.querySelectorAll(".link").forEach(function(b){ b.classList.toggle("on", b.dataset.nav === a.active); });
+    document.getElementById("planBtn").disabled = !a.has_plan;
+    var s = document.getElementById("status");
+    s.className = "pill " + (a.connected ? "ok" : "no");
+    s.textContent = a.connected ? "● AI connected" : "● AI not connected";
+    document.getElementById("acct").textContent = a.user_name ? "👤 " + a.user_name : "👤 Log in";
+    height();
+  });
+  post("streamlit:componentReady", {apiVersion:1});
+  window.addEventListener("load", height);
+  window.addEventListener("resize", height);
+</script>
+</body>
+</html>
